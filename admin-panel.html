@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель - Medicine Delivery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #004b35 0%, #4ca36a 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 1.8em;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #4ca36a;
+            color: white;
+        }
+        
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: #004b35;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            margin-bottom: 5px;
+            color: #323232;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4ca36a;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+        
+        button {
+            background: #4ca36a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #59ae75;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 163, 106, 0.3);
+        }
+        
+        button.danger {
+            background: #e74c3c;
+        }
+        
+        button.danger:hover {
+            background: #c0392b;
+        }
+        
+        .medicine-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .medicine-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .medicine-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .medicine-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions button {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 0;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>⚙️ Админ панель</h1>
+            <div style="color: rgba(255,255,255,0.8);">Medicine Delivery</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('medicines')">Лекарства</button>
+            <button class="tab" onclick="showTab('categories')">Категории</button>
+        </div>
+        
+        <div id="alert" class="alert hidden"></div>
+        
+        <!-- Вкладка: Лекарства -->
+        <div id="medicines-tab" class="content">
+            <div class="section">
+                <div class="section-title">Добавить новое лекарство</div>
+                
+                <form onsubmit="addMedicine(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Название *</label>
+                            <input type="text" id="medicine-name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Цена (₸) *</label>
+                            <input type="number" id="medicine-price" step="0.01" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Категория *</label>
+                            <select id="medicine-category" required>
+                                <option value="">Выберите категорию</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>URL изображения</label>
+                            <input type="url" id="medicine-image">
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label>Описание</label>
+                            <textarea id="medicine-description"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit">➕ Добавить лекарство</button>
+                </form>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">Все лекарства</div>
+                
+                <div id="medicines-loading" class="loading">Загрузка...</div>
+                <div id="medicines-list" class="hidden"></div>
+            </div>
+        </div>
+        
+        <!-- Вкладка: Категории -->
+        <div id="categories-tab" class="content hidden">
+            <div class="section">
+                <div class="section-title">Добавить категорию</div>
+                
+                <form onsubmit="addCategory(event)">
+                    <div class="form-group">
+                        <label>Название категории *</label>
+                        <input type="text" id="category-name" required>
+                    </div>
+                    
+                    <button type="submit">➕ Добавить категорию</button>
+                </form>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">Все категории</div>
+                
+                <div id="categories-loading" class="loading">Загрузка...</div>
+                <div id="categories-list" class="hidden"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let categories = [];
+        let medicines = [];
+        
+        // Загрузка данных при старте
+        loadCategories();
+        loadMedicines();
+        
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(c => c.classList.add('hidden'));
+            
+            if (tab === 'medicines') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('medicines-tab').classList.remove('hidden');
+            } else {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('categories-tab').classList.remove('hidden');
+            }
+        }
+        
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_URL}/api/categories`);
+                categories = await response.json();
+                
+                // Заполняем select
+                const select = document.getElementById('medicine-category');
+                select.innerHTML = '<option value="">Выберите категорию</option>' +
+                    categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                
+                // Отображаем список
+                const listDiv = document.getElementById('categories-list');
+                if (categories.length > 0) {
+                    listDiv.innerHTML = `
+                        <table class="medicine-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${categories.map(c => `
+                                    <tr>
+                                        <td>${c.id}</td>
+                                        <td>${c.name}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    listDiv.classList.remove('hidden');
+                }
+                document.getElementById('categories-loading').classList.add('hidden');
+            } catch (error) {
+                showAlert('Ошибка загрузки категорий: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadMedicines() {
+            try {
+                const response = await fetch(`${API_URL}/api/medicine?limit=100`);
+                const data = await response.json();
+                medicines = data.items;
+                
+                const listDiv = document.getElementById('medicines-list');
+                if (medicines.length > 0) {
+                    listDiv.innerHTML = `
+                        <table class="medicine-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                    <th>Категория</th>
+                                    <th>Цена</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${medicines.map(m => {
+                                    const cat = categories.find(c => c.id === m.category_id);
+                                    return `
+                                        <tr>
+                                            <td>${m.id}</td>
+                                            <td>${m.name}</td>
+                                            <td>${cat ? cat.name : '-'}</td>
+                                            <td>${m.price} ₸</td>
+                                            <td>
+                                                <div class="actions">
+                                                    <button class="danger" onclick="deleteMedicine(${m.id})">Удалить</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    listDiv.classList.remove('hidden');
+                }
+                document.getElementById('medicines-loading').classList.add('hidden');
+            } catch (error) {
+                showAlert('Ошибка загрузки лекарств: ' + error.message, 'error');
+            }
+        }
+        
+        async function addMedicine(event) {
+            event.preventDefault();
+            
+            const data = {
+                name: document.getElementById('medicine-name').value,
+                description: document.getElementById('medicine-description').value || null,
+                category_id: parseInt(document.getElementById('medicine-category').value),
+                price: parseFloat(document.getElementById('medicine-price').value),
+                image_url: document.getElementById('medicine-image').value || null
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/admin/medicine`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showAlert('Лекарство успешно добавлено!', 'success');
+                    event.target.reset();
+                    loadMedicines();
+                } else {
+                    const error = await response.json();
+                    showAlert('Ошибка: ' + JSON.stringify(error), 'error');
+                }
+            } catch (error) {
+                showAlert('Ошибка: ' + error.message, 'error');
+            }
+        }
+        
+        async function addCategory(event) {
+            event.preventDefault();
+            
+            const data = {
+                name: document.getElementById('category-name').value
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/admin/categories`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showAlert('Категория успешно добавлена!', 'success');
+                    event.target.reset();
+                    loadCategories();
+                } else {
+                    const error = await response.json();
+                    showAlert('Ошибка: ' + JSON.stringify(error), 'error');
+                }
+            } catch (error) {
+                showAlert('Ошибка: ' + error.message, 'error');
+            }
+        }
+        
+        async function deleteMedicine(id) {
+            if (!confirm('Вы уверены что хотите удалить это лекарство?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/admin/medicine/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showAlert('Лекарство удалено', 'success');
+                    loadMedicines();
+                } else {
+                    const error = await response.json();
+                    showAlert('Ошибка: ' + JSON.stringify(error), 'error');
+                }
+            } catch (error) {
+                showAlert('Ошибка: ' + error.message, 'error');
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                alertDiv.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

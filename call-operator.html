@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call-оператор - Medicine Delivery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #83d29b 0%, #4ca36a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #004b35;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .section-title {
+            color: #4ca36a;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #323232;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4ca36a;
+            box-shadow: 0 0 0 3px rgba(76, 163, 106, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+        
+        button {
+            background: #4ca36a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background: #59ae75;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 163, 106, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background: #68b681;
+        }
+        
+        button.danger {
+            background: #e74c3c;
+        }
+        
+        .voice-button {
+            background: #e74c3c;
+            font-size: 18px;
+            padding: 15px 30px;
+            margin-top: 10px;
+        }
+        
+        .voice-button.recording {
+            background: #c0392b;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .medicine-list {
+            margin-top: 15px;
+        }
+        
+        .medicine-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .medicine-info {
+            flex: 1;
+        }
+        
+        .medicine-name {
+            font-weight: 600;
+            color: #004b35;
+            margin-bottom: 5px;
+        }
+        
+        .medicine-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .medicine-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            margin: 0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            padding: 8px;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            padding: 8px 16px;
+            margin: 0;
+        }
+        
+        .search-results {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .search-item {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+        
+        .search-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .search-item:last-child {
+            border-bottom: none;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .confidence-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📞 Call-оператор</h1>
+        <p class="subtitle">Система приёма заказов по телефону</p>
+        
+        <div id="alert" class="hidden"></div>
+        
+        <!-- Шаг 1: Номер телефона клиента -->
+        <div class="section">
+            <div class="section-title">1. Номер телефона клиента</div>
+            <div class="input-group">
+                <label>Телефон:</label>
+                <input type="tel" id="customerPhone" placeholder="+77001234567" value="+7">
+            </div>
+        </div>
+        
+        <!-- Шаг 2: Голосовой ввод или текст -->
+        <div class="section">
+            <div class="section-title">2. Запись заказа</div>
+            <div class="input-group">
+                <label>Введите заказ текстом или запишите голос:</label>
+                <textarea id="orderText" placeholder="Например: Мне нужны корвалол 2 штуки, анальгин, ещё витамин C..."></textarea>
+            </div>
+            <button class="voice-button" id="voiceButton" onclick="toggleVoiceRecording()">
+                🎤 Записать голос
+            </button>
+            <div id="voiceStatus" class="hidden" style="margin-top: 10px; color: #666;">
+                Статус: <span id="voiceStatusText"></span>
+            </div>
+        </div>
+        
+        <!-- Шаг 3: AI парсинг -->
+        <div class="section">
+            <div class="section-title">3. Найденные лекарства</div>
+            <button onclick="parseOrder()">🔍 Найти лекарства по тексту</button>
+            
+            <div id="medicinesList" class="medicine-list">
+                <p style="color: #666; margin-top: 15px;">Лекарства появятся после парсинга текста</p>
+            </div>
+        </div>
+        
+        <!-- Шаг 4: Ручной поиск -->
+        <div class="section">
+            <div class="section-title">4. Добавить вручную</div>
+            <div class="input-group">
+                <label>Поиск:</label>
+                <input type="text" id="manualSearch" placeholder="Начните вводить название..." oninput="searchMedicine()">
+            </div>
+            <div id="searchResults" class="search-results hidden"></div>
+        </div>
+        
+        <!-- Шаг 5: Создание заказа -->
+        <div class="section">
+            <div class="section-title">5. Создать заявку</div>
+            <div class="input-group">
+                <label>Способ оплаты:</label>
+                <select id="paymentMethod">
+                    <option value="cash">Наличные</option>
+                    <option value="card_on_delivery">Карта при получении</option>
+                </select>
+            </div>
+            <button onclick="createOrder()">✅ Создать заявку</button>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let medicines = [];
+        let isRecording = false;
+        let recognition = null;
+        
+        // Инициализация распознавания речи
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ru-RU';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                document.getElementById('orderText').value = transcript;
+            };
+            
+            recognition.onerror = (event) => {
+                showAlert('Ошибка распознавания: ' + event.error, 'error');
+                stopRecording();
+            };
+            
+            recognition.onend = () => {
+                if (isRecording) {
+                    recognition.start();
+                }
+            };
+        }
+        
+        function toggleVoiceRecording() {
+            if (!recognition) {
+                showAlert('Распознавание речи не поддерживается в этом браузере', 'error');
+                return;
+            }
+            
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        }
+        
+        function startRecording() {
+            isRecording = true;
+            recognition.start();
+            document.getElementById('voiceButton').classList.add('recording');
+            document.getElementById('voiceButton').textContent = '⏹️ Остановить запись';
+            document.getElementById('voiceStatus').classList.remove('hidden');
+            document.getElementById('voiceStatusText').textContent = 'Запись...';
+        }
+        
+        function stopRecording() {
+            isRecording = false;
+            if (recognition) {
+                recognition.stop();
+            }
+            document.getElementById('voiceButton').classList.remove('recording');
+            document.getElementById('voiceButton').textContent = '🎤 Записать голос';
+            document.getElementById('voiceStatusText').textContent = 'Остановлено';
+        }
+        
+        async function parseOrder() {
+            const text = document.getElementById('orderText').value.trim();
+            if (!text) {
+                showAlert('Введите текст заказа', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/operator/parse-medicines`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    medicines = data.medicines.map(m => ({
+                        ...m,
+                        quantity: 1
+                    }));
+                    renderMedicines();
+                    showAlert(`Найдено ${medicines.length} лекарств`, 'success');
+                } else {
+                    showAlert('Ошибка парсинга: ' + JSON.stringify(data), 'error');
+                }
+            } catch (error) {
+                showAlert('Ошибка: ' + error.message, 'error');
+            }
+        }
+        
+        async function searchMedicine() {
+            const query = document.getElementById('manualSearch').value.trim();
+            if (query.length < 2) {
+                document.getElementById('searchResults').classList.add('hidden');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/operator/search-medicine?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                const resultsDiv = document.getElementById('searchResults');
+                if (data.length > 0) {
+                    resultsDiv.innerHTML = data.map(m => `
+                        <div class="search-item" onclick="addMedicine(${m.id}, '${m.name}', ${m.price})">
+                            <div style="font-weight: 600;">${m.name}</div>
+                            <div style="font-size: 0.9em; color: #666;">${m.price} ₸</div>
+                        </div>
+                    `).join('');
+                    resultsDiv.classList.remove('hidden');
+                } else {
+                    resultsDiv.innerHTML = '<div class="search-item">Ничего не найдено</div>';
+                    resultsDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        }
+        
+        function addMedicine(id, name, price) {
+            // Проверяем не добавлено ли уже
+            if (medicines.find(m => m.medicine_id === id)) {
+                showAlert('Это лекарство уже в списке', 'info');
+                return;
+            }
+            
+            medicines.push({
+                medicine_id: id,
+                suggested_name: name,
+                price: price,
+                quantity: 1,
+                confidence: 1.0
+            });
+            
+            renderMedicines();
+            document.getElementById('manualSearch').value = '';
+            document.getElementById('searchResults').classList.add('hidden');
+            showAlert('Лекарство добавлено', 'success');
+        }
+        
+        function renderMedicines() {
+            const listDiv = document.getElementById('medicinesList');
+            
+            if (medicines.length === 0) {
+                listDiv.innerHTML = '<p style="color: #666; margin-top: 15px;">Список пуст</p>';
+                return;
+            }
+            
+            listDiv.innerHTML = medicines.map((m, index) => {
+                const confidenceClass = m.confidence >= 0.8 ? 'confidence-high' :
+                                       m.confidence >= 0.5 ? 'confidence-medium' : 'confidence-low';
+                const confidenceText = m.confidence >= 0.8 ? 'Высокая' :
+                                      m.confidence >= 0.5 ? 'Средняя' : 'Низкая';
+                
+                return `
+                    <div class="medicine-card">
+                        <div class="medicine-info">
+                            <div class="medicine-name">${m.suggested_name}</div>
+                            <div class="medicine-details">
+                                ${m.price ? `${m.price} ₸` : ''}
+                                ${m.dosage ? ` • ${m.dosage}` : ''}
+                                ${m.form ? ` • ${m.form}` : ''}
+                                <span class="confidence-badge ${confidenceClass}">${confidenceText} совпадение</span>
+                            </div>
+                        </div>
+                        <div class="medicine-actions">
+                            <div class="quantity-control">
+                                <button class="quantity-btn" onclick="changeQuantity(${index}, -1)">−</button>
+                                <input type="number" class="quantity-input" value="${m.quantity}" 
+                                       onchange="setQuantity(${index}, this.value)" min="1">
+                                <button class="quantity-btn" onclick="changeQuantity(${index}, 1)">+</button>
+                            </div>
+                            <button class="delete-btn" onclick="removeMedicine(${index})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function changeQuantity(index, delta) {
+            medicines[index].quantity = Math.max(1, medicines[index].quantity + delta);
+            renderMedicines();
+        }
+        
+        function setQuantity(index, value) {
+            medicines[index].quantity = Math.max(1, parseInt(value) || 1);
+            renderMedicines();
+        }
+        
+        function removeMedicine(index) {
+            medicines.splice(index, 1);
+            renderMedicines();
+        }
+        
+        async function createOrder() {
+            const phone = document.getElementById('customerPhone').value.trim();
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            if (!phone || phone.length < 10) {
+                showAlert('Введите корректный номер телефона', 'error');
+                return;
+            }
+            
+            if (medicines.length === 0) {
+                showAlert('Добавьте хотя бы одно лекарство', 'error');
+                return;
+            }
+            
+            const orderData = {
+                phone: phone,
+                medicines: medicines.map(m => ({
+                    medicine_id: m.medicine_id,
+                    quantity: m.quantity
+                })),
+                payment_method: paymentMethod
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/operator/create-order`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert(`✅ Заказ №${data.order_id} успешно создан!`, 'success');
+                    
+                    // Очищаем форму
+                    document.getElementById('orderText').value = '';
+                    medicines = [];
+                    renderMedicines();
+                } else {
+                    showAlert('Ошибка создания заказа: ' + JSON.stringify(data), 'error');
+                }
+            } catch (error) {
+                showAlert('Ошибка: ' + error.message, 'error');
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                alertDiv.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
